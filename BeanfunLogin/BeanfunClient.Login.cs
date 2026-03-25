@@ -115,24 +115,13 @@ namespace BeanfunLogin
             try
             {
                 string skey = qrcodeclass.skey;
-                
-                this.Headers.Set("Referer", @"https://tw.newlogin.beanfun.com/login/qr_form.aspx?skey=" + skey);
-                this.redirect = false;
-                byte[] tmp2 = this.DownloadData("https://tw.newlogin.beanfun.com/login/qr_step2.aspx?skey=" + skey);
-                this.redirect = true;
-                string response2 = Encoding.UTF8.GetString(tmp2);
-                Debug.Write(response2);
-                Regex regex2 = new Regex("akey=(.*)&authkey");
-                if (!regex2.IsMatch(response2))
-                { this.errmsg = "AKeyParseFailed"; return null; }
-                string akey = regex2.Match(response2).Groups[1].Value;
+                string response = this.DownloadString($"https://login.beanfun.com/QRLogin/QRLogin");
+                response = this.DownloadString($"https://login.beanfun.com/Login/SendLogin");
 
-                regex2 = new Regex("authkey=(.*)&");
-                if (!regex2.IsMatch(response2))
-                { this.errmsg = "authkeyParseFailed"; return null; }
-                string authkey = regex2.Match(response2).Groups[1].Value;
-                Debug.WriteLine(authkey);
-                string test = this.DownloadString("https://tw.newlogin.beanfun.com/login/final_step.aspx?akey="+akey+"&authkey="+ authkey+"&bfapp=1");
+                Regex r1 = new Regex(@"name=""AuthKey""[^>]*value=""(.*?)""");
+                if (!r1.IsMatch(response))
+                { this.errmsg = "AuthKeyParseFailed"; return null; }
+                string akey = r1.Match(response).Groups[1].Value;
                 return akey;
             }
             catch (Exception e)
