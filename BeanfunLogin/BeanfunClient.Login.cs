@@ -209,7 +209,7 @@ namespace BeanfunLogin
 
         public string GetSessionkey()
         {
-            string response = this.DownloadString("https://tw.beanfun.com/beanfun_block/bflogin/default.aspx?service=999999_T0");
+            string response = this.DownloadString($"https://tw.beanfun.com/beanfun_block/bflogin/default.aspx?service=999999_T0&dt={GetCurrentTime()}8&url=https%3A//tw.beanfun.com/");
             //this.DownloadString(this.ResponseHeaders["Location"]);
             //this.DownloadString(this.ResponseHeaders["Location"]);
             //response = this.ResponseHeaders["Location"];
