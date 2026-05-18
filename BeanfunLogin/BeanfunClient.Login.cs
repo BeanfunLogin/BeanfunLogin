@@ -66,6 +66,7 @@ namespace BeanfunLogin
         public class QRCodeClass
         {
             public string skey;
+            public string rv_token; //RequestVerificationToken
             public Bitmap bitmap;
         }
         public class InitLoginInfo
@@ -97,10 +98,17 @@ namespace BeanfunLogin
             try
             {
                 string response = this.DownloadString($"https://login.beanfun.com/Login/Index?pSKey={skey}");
+                // Get RequestVerificationToken used in POST headers
+                Regex r1 = new Regex(@"name=""__RequestVerificationToken""[^>]*value=""(.*?)""");
+                if (!r1.IsMatch(response))
+                { this.errmsg = "RequestVerificationTokenParseFailed"; return null; }
+                string rv_token = r1.Match(response).Groups[1].Value;
+
                 response = this.DownloadString($"https://login.beanfun.com/Login/InitLogin");
                 var json = JsonConvert.DeserializeObject<InitLoginInfo>(response);
                 QRCodeClass res = new QRCodeClass();
                 res.skey = skey;
+                res.rv_token = rv_token;
                 res.bitmap = new Bitmap(new MemoryStream(Convert.FromBase64String(json.ResultData.QRImage)));
                 return res;
             }
@@ -137,7 +145,8 @@ namespace BeanfunLogin
             {
                 string skey = qrcodeclass.skey;
                 this.Headers.Set("Referer", $"https://login.beanfun.com/Login/Index?pSKey={skey}");
-                string response = this.DownloadString($"https://login.beanfun.com/QRLogin/CheckLoginStatus");
+                this.Headers.Set("RequestVerificationToken", qrcodeclass.rv_token);
+                string response = this.DownloadString($"https://login.beanfun.com/QRLogin/CheckLoginStatus", ""); // Via Post
                 try
                 {
                     var json = JsonConvert.DeserializeObject<InitLoginInfo>(response);
