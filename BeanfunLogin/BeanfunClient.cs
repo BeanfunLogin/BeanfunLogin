@@ -57,6 +57,13 @@ namespace BeanfunLogin
             return ret;
         }
 
+        public string DownloadString(string Uri, string data)
+        {
+            this.Headers.Set("User-Agent", userAgent);
+            var ret = base.UploadString(Uri, data); // Via POST
+            return ret;
+        }
+
         public byte[] UploadValues(string skey, NameValueCollection payload)
         {
             this.Headers.Set("User-Agent", userAgent);
